@@ -52,7 +52,6 @@ public class GodogCucumberExtension implements CucumberJvmExtensionPoint {
         return STEP_DEFINITION_CREATOR;
     }
 
-    @Override
     public @NotNull List<AbstractStepDefinition> loadStepsFor(@Nullable Module module) {
         Project project = module == null ? null : module.getProject();
         return loadSteps(project);

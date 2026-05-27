@@ -36,8 +36,8 @@ tasks:
               *.app) printf '%s\n' "$GOLAND_APP/Contents" ;;
               *) printf '%s\n' "$GOLAND_APP" ;;
             esac
-          elif [ -d ".task/ides/GoLand-262.5752.31" ]; then
-            printf '%s\n' ".task/ides/GoLand-262.5752.31"
+          elif [ -d ".task/ides/GoLand-${GOLAND_VERSION:-2026.1}" ]; then
+            printf '%s\n' ".task/ides/GoLand-${GOLAND_VERSION:-2026.1}"
           else
             printf '%s\n' "/Applications/GoLand.app/Contents"
           fi
@@ -56,6 +56,11 @@ tasks:
         sh: |
           if [ -n "${GHERKIN_PLUGIN_JAR:-}" ]; then
             printf '%s\n' "$GHERKIN_PLUGIN_JAR"
+            exit 0
+          fi
+          pinned=".task/plugins/gherkin-${GOLAND_BUILD:-261.22158.291}/gherkin/lib/gherkin.jar"
+          if [ -f "$pinned" ]; then
+            printf '%s\n' "$pinned"
             exit 0
           fi
           found="$(find .task/plugins \
@@ -97,7 +102,7 @@ tasks:
     desc: Download the pinned GoLand IDE used by CI.
     vars:
       GOLAND_VERSION:
-        sh: printf '%s\n' "${GOLAND_VERSION:-262.5752.31}"
+        sh: printf '%s\n' "${GOLAND_VERSION:-2026.1}"
       GOLAND_CI_DIR: .task/ides
       GOLAND_CI_HOME: "{{.GOLAND_CI_DIR}}/GoLand-{{.GOLAND_VERSION}}"
       GOLAND_CI_EXTRACT_DIR: "{{.GOLAND_CI_DIR}}/extract-{{.GOLAND_VERSION}}"
@@ -118,7 +123,7 @@ tasks:
     desc: Download the Gherkin plugin matching the pinned CI GoLand build.
     vars:
       GOLAND_BUILD:
-        sh: printf '%s\n' "${GOLAND_BUILD:-262.6228.19}"
+        sh: printf '%s\n' "${GOLAND_BUILD:-261.22158.291}"
       GHERKIN_CI_DIR: .task/plugins/gherkin-{{.GOLAND_BUILD}}
       GHERKIN_CI_ARCHIVE: .task/plugins/gherkin-{{.GOLAND_BUILD}}.zip
       GHERKIN_CI_URL: "https://plugins.jetbrains.com/pluginManager?action=download&id=gherkin&build={{.GOLAND_BUILD}}"
@@ -144,8 +149,8 @@ tasks:
               *.app) printf '%s\n' "$GOLAND_APP/Contents" ;;
               *) printf '%s\n' "$GOLAND_APP" ;;
             esac
-          elif [ -d ".task/ides/GoLand-262.5752.31" ]; then
-            printf '%s\n' ".task/ides/GoLand-262.5752.31"
+          elif [ -d ".task/ides/GoLand-${GOLAND_VERSION:-2026.1}" ]; then
+            printf '%s\n' ".task/ides/GoLand-${GOLAND_VERSION:-2026.1}"
           else
             printf '%s\n' "/Applications/GoLand.app/Contents"
           fi
@@ -164,6 +169,11 @@ tasks:
         sh: |
           if [ -n "${GHERKIN_PLUGIN_JAR:-}" ]; then
             printf '%s\n' "$GHERKIN_PLUGIN_JAR"
+            exit 0
+          fi
+          pinned=".task/plugins/gherkin-${GOLAND_BUILD:-261.22158.291}/gherkin/lib/gherkin.jar"
+          if [ -f "$pinned" ]; then
+            printf '%s\n' "$pinned"
             exit 0
           fi
           found="$(find .task/plugins \
@@ -228,8 +238,8 @@ tasks:
               *.app) printf '%s\n' "$GOLAND_APP/Contents" ;;
               *) printf '%s\n' "$GOLAND_APP" ;;
             esac
-          elif [ -d ".task/ides/GoLand-262.5752.31" ]; then
-            printf '%s\n' ".task/ides/GoLand-262.5752.31"
+          elif [ -d ".task/ides/GoLand-${GOLAND_VERSION:-2026.1}" ]; then
+            printf '%s\n' ".task/ides/GoLand-${GOLAND_VERSION:-2026.1}"
           else
             printf '%s\n' "/Applications/GoLand.app/Contents"
           fi
@@ -293,8 +303,8 @@ tasks:
               *.app) printf '%s\n' "$GOLAND_APP/Contents" ;;
               *) printf '%s\n' "$GOLAND_APP" ;;
             esac
-          elif [ -d ".task/ides/GoLand-262.5752.31" ]; then
-            printf '%s\n' ".task/ides/GoLand-262.5752.31"
+          elif [ -d ".task/ides/GoLand-${GOLAND_VERSION:-2026.1}" ]; then
+            printf '%s\n' ".task/ides/GoLand-${GOLAND_VERSION:-2026.1}"
           else
             printf '%s\n' "/Applications/GoLand.app/Contents"
           fi
