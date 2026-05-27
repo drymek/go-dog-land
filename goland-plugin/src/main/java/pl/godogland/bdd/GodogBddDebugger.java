@@ -33,7 +33,6 @@ import com.intellij.xdebugger.breakpoints.XLineBreakpointType;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.regex.Pattern;
 
 final class GodogBddDebugger {
     private static final Logger LOG = Logger.getInstance(GodogBddDebugger.class);
@@ -75,12 +74,12 @@ final class GodogBddDebugger {
 
             Map<String, String> env = new HashMap<>(GodogBddEnvironment.userEnvironment(project));
             env.put("GODOGLAND_BDD_FEATURE", featurePath);
-            String pattern = null;
+            String pattern = GodogBddTestPattern.featurePattern(project);
             if (target.type() == GodogBddRunTarget.Type.SCENARIO) {
-                pattern = "^TestFeatures$/" + Pattern.quote(target.testName()) + "$";
-                configuration.setPattern(pattern);
+                pattern = GodogBddTestPattern.scenarioPattern(project, target.testName());
                 env.put("GODOGLAND_BDD_SCENARIO", pattern);
             }
+            configuration.setPattern(pattern);
             configuration.setCustomEnvironment(env);
 
             LOG.info("GoDogLand debug config: name=" + target.debugTitle()
@@ -90,7 +89,7 @@ final class GodogBddDebugger {
                     + ", testDirectory=" + testDirectory
                     + ", package=" + packagePath
                     + ", workingDirectory=" + executionRoot
-                    + ", pattern=" + (pattern == null ? "<feature>" : pattern)
+                    + ", pattern=" + pattern
                     + ", module=" + (module == null ? "<none>" : module.getName()));
 
             runManager.setTemporaryConfiguration(settings);

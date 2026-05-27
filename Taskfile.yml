@@ -36,8 +36,8 @@ tasks:
               *.app) printf '%s\n' "$GOLAND_APP/Contents" ;;
               *) printf '%s\n' "$GOLAND_APP" ;;
             esac
-          elif [ -d ".task/ides/GoLand-2026.1" ]; then
-            printf '%s\n' ".task/ides/GoLand-2026.1"
+          elif [ -d ".task/ides/GoLand-262.5752.31" ]; then
+            printf '%s\n' ".task/ides/GoLand-262.5752.31"
           else
             printf '%s\n' "/Applications/GoLand.app/Contents"
           fi
@@ -97,7 +97,7 @@ tasks:
     desc: Download the pinned GoLand IDE used by CI.
     vars:
       GOLAND_VERSION:
-        sh: printf '%s\n' "${GOLAND_VERSION:-2026.1}"
+        sh: printf '%s\n' "${GOLAND_VERSION:-262.5752.31}"
       GOLAND_CI_DIR: .task/ides
       GOLAND_CI_HOME: "{{.GOLAND_CI_DIR}}/GoLand-{{.GOLAND_VERSION}}"
       GOLAND_CI_EXTRACT_DIR: "{{.GOLAND_CI_DIR}}/extract-{{.GOLAND_VERSION}}"
@@ -118,7 +118,7 @@ tasks:
     desc: Download the Gherkin plugin matching the pinned CI GoLand build.
     vars:
       GOLAND_BUILD:
-        sh: printf '%s\n' "${GOLAND_BUILD:-261.22158.291}"
+        sh: printf '%s\n' "${GOLAND_BUILD:-262.6228.19}"
       GHERKIN_CI_DIR: .task/plugins/gherkin-{{.GOLAND_BUILD}}
       GHERKIN_CI_ARCHIVE: .task/plugins/gherkin-{{.GOLAND_BUILD}}.zip
       GHERKIN_CI_URL: "https://plugins.jetbrains.com/pluginManager?action=download&id=gherkin&build={{.GOLAND_BUILD}}"
@@ -144,8 +144,8 @@ tasks:
               *.app) printf '%s\n' "$GOLAND_APP/Contents" ;;
               *) printf '%s\n' "$GOLAND_APP" ;;
             esac
-          elif [ -d ".task/ides/GoLand-2026.1" ]; then
-            printf '%s\n' ".task/ides/GoLand-2026.1"
+          elif [ -d ".task/ides/GoLand-262.5752.31" ]; then
+            printf '%s\n' ".task/ides/GoLand-262.5752.31"
           else
             printf '%s\n' "/Applications/GoLand.app/Contents"
           fi
@@ -203,7 +203,7 @@ tasks:
     desc: Download the JetBrains IntelliJ Plugin Verifier CLI.
     vars:
       PLUGIN_VERIFIER_VERSION:
-        sh: printf '%s\n' "${PLUGIN_VERIFIER_VERSION:-1.403}"
+        sh: printf '%s\n' "${PLUGIN_VERIFIER_VERSION:-1.404}"
       PLUGIN_VERIFIER_DIR: .task/plugin-verifier
       PLUGIN_VERIFIER_JAR: "{{.PLUGIN_VERIFIER_DIR}}/verifier-cli-{{.PLUGIN_VERIFIER_VERSION}}-all.jar"
       PLUGIN_VERIFIER_URL: "https://packages.jetbrains.team/maven/p/intellij-plugin-verifier/intellij-plugin-verifier/org/jetbrains/intellij/plugins/verifier-cli/{{.PLUGIN_VERIFIER_VERSION}}/verifier-cli-{{.PLUGIN_VERIFIER_VERSION}}-all.jar"
@@ -228,8 +228,8 @@ tasks:
               *.app) printf '%s\n' "$GOLAND_APP/Contents" ;;
               *) printf '%s\n' "$GOLAND_APP" ;;
             esac
-          elif [ -d ".task/ides/GoLand-2026.1" ]; then
-            printf '%s\n' ".task/ides/GoLand-2026.1"
+          elif [ -d ".task/ides/GoLand-262.5752.31" ]; then
+            printf '%s\n' ".task/ides/GoLand-262.5752.31"
           else
             printf '%s\n' "/Applications/GoLand.app/Contents"
           fi
@@ -245,7 +245,7 @@ tasks:
             printf '%s\n' "{{.GOLAND_HOME}}/jbr"
           fi
       PLUGIN_VERIFIER_VERSION:
-        sh: printf '%s\n' "${PLUGIN_VERIFIER_VERSION:-1.403}"
+        sh: printf '%s\n' "${PLUGIN_VERIFIER_VERSION:-1.404}"
       PLUGIN_VERIFIER_JAR: ".task/plugin-verifier/verifier-cli-{{.PLUGIN_VERIFIER_VERSION}}-all.jar"
       PLUGIN_VERIFIER_HOME: ".task/plugin-verifier-home"
       PLUGIN_VERIFIER_REPORTS: build/plugin-verifier-reports
@@ -293,8 +293,8 @@ tasks:
               *.app) printf '%s\n' "$GOLAND_APP/Contents" ;;
               *) printf '%s\n' "$GOLAND_APP" ;;
             esac
-          elif [ -d ".task/ides/GoLand-2026.1" ]; then
-            printf '%s\n' ".task/ides/GoLand-2026.1"
+          elif [ -d ".task/ides/GoLand-262.5752.31" ]; then
+            printf '%s\n' ".task/ides/GoLand-262.5752.31"
           else
             printf '%s\n' "/Applications/GoLand.app/Contents"
           fi

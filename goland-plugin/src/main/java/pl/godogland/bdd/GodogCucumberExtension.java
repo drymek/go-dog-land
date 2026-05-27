@@ -23,7 +23,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
 
 public class GodogCucumberExtension implements CucumberJvmExtensionPoint {
@@ -54,13 +53,22 @@ public class GodogCucumberExtension implements CucumberJvmExtensionPoint {
     }
 
     @Override
-    public @NotNull List<AbstractStepDefinition> loadStepsFor(@Nullable PsiFile featureFile, @Nullable Module module) {
-        if (featureFile == null) {
-            return Collections.emptyList();
-        }
+    public @NotNull List<AbstractStepDefinition> loadStepsFor(@Nullable Module module) {
+        Project project = module == null ? null : module.getProject();
+        return loadSteps(project);
+    }
 
+    @Override
+    public @NotNull List<AbstractStepDefinition> loadStepsFor(@Nullable PsiFile featureFile, @Nullable Module module) {
+        Project project = featureFile == null
+                ? (module == null ? null : module.getProject())
+                : featureFile.getProject();
+        return loadSteps(project);
+    }
+
+    private static @NotNull List<AbstractStepDefinition> loadSteps(Project project) {
         List<AbstractStepDefinition> definitions = new ArrayList<>();
-        for (PsiFile goFile : goFiles(featureFile.getProject())) {
+        for (PsiFile goFile : goFiles(project)) {
             definitions.addAll(GodogStepScanner.scan(goFile));
         }
 
@@ -80,6 +88,10 @@ public class GodogCucumberExtension implements CucumberJvmExtensionPoint {
     }
 
     static Collection<PsiFile> goFiles(Project project) {
+        if (project == null) {
+            return List.of();
+        }
+
         return GodogReadAction.compute(() -> {
             Collection<VirtualFile> virtualFiles = FilenameIndex.getAllFilesByExt(project, "go", GlobalSearchScope.projectScope(project));
             return psiFiles(project, virtualFiles);

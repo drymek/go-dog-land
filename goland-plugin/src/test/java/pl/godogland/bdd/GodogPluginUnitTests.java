@@ -19,8 +19,11 @@ public final class GodogPluginUnitTests {
         run("run target names", GodogPluginUnitTests::runTargetNames);
         run("run result recording", GodogPluginUnitTests::runResultRecording);
         run("step definition generation", GodogPluginUnitTests::stepDefinitionGeneration);
+        run("step scanner context variable detection", GodogPluginUnitTests::stepScannerContextVariableDetection);
+        run("step generator context variable detection", GodogPluginUnitTests::stepGeneratorContextVariableDetection);
         run("feature scenario normalization", GodogPluginUnitTests::featureScenarioNormalization);
         run("test package resolution", GodogPluginUnitTests::testPackageResolution);
+        run("test pattern composition", GodogPluginUnitTests::testPatternComposition);
         run("step registration ranges", GodogPluginUnitTests::stepRegistrationRanges);
 
         System.out.println("Godog plugin unit tests passed (" + assertions + " assertions).");
@@ -115,6 +118,55 @@ public final class GodogPluginUnitTests {
         assertEquals("aDogNamedValueHasNumberTrainingPoints2", call(generatedWithConflict, "methodName"));
     }
 
+    private static void stepScannerContextVariableDetection() {
+        String text = """
+                package features
+
+                func InitializeScenario(sc *godog.ScenarioContext) {
+                    ctx := &featureCtx{}
+
+                    sc.Before(func(c context.Context, scenario *godog.Scenario) (context.Context, error) {
+                        return c, nil
+                    })
+
+                    sc.Step(`^the offer has the following parameters:$`, ctx.givenParameters)
+                    sc.Step("^the offer header shows \\"([^\\"]*)\\"$", ctx.thenOfferHeader)
+                    other.Step(`^this is not godog$`, ctx.notGodog)
+                }
+                """;
+
+        List<String> regexes = GodogStepScanner.regexes(text);
+        assertEquals(2, regexes.size());
+        assertEquals("^the offer has the following parameters:$", regexes.get(0));
+        assertEquals("^the offer header shows \"([^\"]*)\"$", regexes.get(1));
+
+        String legacyText = """
+                package features
+
+                func InitializeScenario(ctx *godog.ScenarioContext) {
+                    ctx.Step(`^legacy ctx still works$`, legacyStep)
+                }
+                """;
+        assertEquals(List.of("^legacy ctx still works$"), GodogStepScanner.regexes(legacyText));
+    }
+
+    private static void stepGeneratorContextVariableDetection() {
+        String fileText = """
+                package features
+
+                func InitializeScenario(sc *godog.ScenarioContext) {
+                    ctx := &featureCtx{}
+                    sc.Before(func(c context.Context, scenario *godog.Scenario) (context.Context, error) {
+                        return c, nil
+                    })
+                }
+                """;
+
+        String registration = GodogStepDefinitionGenerator.registrationTextFor("the offer header shows \"APR\"", fileText);
+        assertTrue(registration.startsWith("\n\tsc.Step(`^the offer header shows \"([^\"]*)\"$`, ctx.theOfferHeaderShowsValue)"),
+                "generated registration should use the existing ScenarioContext variable");
+    }
+
     private static void featureScenarioNormalization() throws Exception {
         Method normalize = GodogFeatureScenarioLocator.class.getDeclaredMethod("normalizeTestName", String.class);
         normalize.setAccessible(true);
@@ -191,6 +243,15 @@ public final class GodogPluginUnitTests {
         } finally {
             deleteRecursively(project);
         }
+    }
+
+    private static void testPatternComposition() {
+        assertEquals("^TestFeatures.*$", GodogBddTestPattern.featurePattern((String) null));
+        assertEquals("^BDD.*$", GodogBddTestPattern.featurePattern("  ^BDD.*$  "));
+        assertEquals("^TestFeatures.*$/\\QGiving_first_training_points\\E$",
+                GodogBddTestPattern.scenarioPattern((String) null, "Giving_first_training_points"));
+        assertEquals("^BDD.*$/\\QScenario.With.Regex\\E$",
+                GodogBddTestPattern.scenarioPattern("^BDD.*$", "Scenario.With.Regex"));
     }
 
     private static void stepRegistrationRanges() {
