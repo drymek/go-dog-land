@@ -1,7 +1,7 @@
 <idea-plugin>
   <id>pl.godogland.bdd.runner</id>
   <name>GoDogLand BDD Runner</name>
-  <version>0.1.2</version>
+  <version>0.1.3</version>
   <vendor url="https://github.com/drymek/go-dog-land" email="marcin@dryka.pl">GoDogLand</vendor>
   <idea-version since-build="261"/>
 
@@ -21,7 +21,7 @@
     </p>
     <p>
       It also improves day-to-day navigation between Gherkin steps and Godog step definitions:
-      Cmd+B from a feature step jumps to <code>ctx.Step(...)</code>, Find Usages from a step
+      Cmd+B from a feature step jumps to <code>ScenarioContext.Step(...)</code>, Find Usages from a step
       definition lists matching feature steps, and inspections highlight undefined, unused,
       invalid, or ambiguous steps.
     </p>
@@ -31,19 +31,20 @@
       <li>Navigate from <code>.feature</code> steps to Go step definitions and back.</li>
       <li>Generate missing Go step definitions from undefined Gherkin steps.</li>
       <li>Use GoLand's test tool window with links back to the related feature lines.</li>
-      <li>Configure environment variables used by Godog test runs.</li>
+      <li>Configure environment variables and the Go test function pattern used by Godog test runs.</li>
     </ul>
   ]]></description>
 
   <change-notes><![CDATA[
     <p>
-      Initial release with Godog/Cucumber gutter run and debug actions, feature and scenario
-      status icons, step navigation, BDD inspections, quick fixes for undefined steps,
-      GoLand test tool window integration, and configurable environment variables.
+      Compatibility update for GoLand 2026.1 and 2026.2: fixed the Cucumber API integration,
+      fixed step navigation for non-<code>ctx</code> Godog ScenarioContext variables, and limited
+      Run/Debug actions to configurable Godog test function patterns by default.
     </p>
   ]]></change-notes>
 
   <depends>com.intellij.modules.platform</depends>
+  <depends>com.intellij.modules.goland</depends>
   <depends>gherkin</depends>
   <depends>org.jetbrains.plugins.go</depends>
 

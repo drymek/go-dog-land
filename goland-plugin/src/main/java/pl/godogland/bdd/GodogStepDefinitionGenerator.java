@@ -19,6 +19,9 @@ import java.util.regex.Pattern;
 final class GodogStepDefinitionGenerator {
     private static final Pattern FEATURE_VAR = Pattern.compile("(\\w+)\\s*:=\\s*&([A-Za-z_][A-Za-z0-9_]*)\\s*\\{\\s*}");
     private static final Pattern METHOD_DECLARATION = Pattern.compile("\\bfunc\\s+(?:\\([^)]*\\)\\s*)?([A-Za-z_][A-Za-z0-9_]*)\\s*\\(");
+    private static final Pattern SCENARIO_INITIALIZER = Pattern.compile(
+            "\\bfunc\\s+InitializeScenario\\s*\\(\\s*([A-Za-z_][A-Za-z0-9_]*)\\s+\\*\\s*godog\\.ScenarioContext\\s*\\)"
+    );
 
     private GodogStepDefinitionGenerator() {
     }
@@ -49,7 +52,7 @@ final class GodogStepDefinitionGenerator {
                 document.insertString(document.getTextLength(), initializerText(generatedStep));
             } else {
                 String callable = receiver == null ? generatedStep.methodName : receiver.variableName + "." + generatedStep.methodName;
-                document.insertString(initializer.bodyEnd, "\n\tctx.Step(`" + generatedStep.regex + "`, " + callable + ")");
+                document.insertString(initializer.bodyEnd, registrationText(initializer.contextVariableName, generatedStep, callable));
             }
 
             document.insertString(document.getTextLength(), "\n\n" + methodText(generatedStep, receiver));
@@ -101,19 +104,28 @@ final class GodogStepDefinitionGenerator {
         return new GeneratedStep(regex.toString(), methodName, arguments);
     }
 
+    static String registrationTextFor(String stepName, String fileText) {
+        GeneratedStep generatedStep = generate(stepName, fileText);
+        ScenarioInitializer initializer = findScenarioInitializer(fileText);
+        Receiver receiver = initializer == null ? null : findReceiver(fileText.substring(initializer.bodyStart, initializer.bodyEnd));
+        String contextVariable = initializer == null ? "ctx" : initializer.contextVariableName;
+        String callable = receiver == null ? generatedStep.methodName : receiver.variableName + "." + generatedStep.methodName;
+        return registrationText(contextVariable, generatedStep, callable);
+    }
+
     private static ScenarioInitializer findScenarioInitializer(String text) {
-        int funcOffset = text.indexOf("func InitializeScenario(");
-        if (funcOffset < 0) {
+        Matcher matcher = SCENARIO_INITIALIZER.matcher(text);
+        if (!matcher.find()) {
             return null;
         }
 
-        int bodyStart = text.indexOf('{', funcOffset);
+        int bodyStart = text.indexOf('{', matcher.end());
         if (bodyStart < 0) {
             return null;
         }
 
         int bodyEnd = matchingBrace(text, bodyStart);
-        return bodyEnd < 0 ? null : new ScenarioInitializer(bodyStart + 1, bodyEnd);
+        return bodyEnd < 0 ? null : new ScenarioInitializer(matcher.group(1), bodyStart + 1, bodyEnd);
     }
 
     private static Receiver findReceiver(String initializerBody) {
@@ -146,6 +158,10 @@ final class GodogStepDefinitionGenerator {
         return "\n\nfunc InitializeScenario(ctx *godog.ScenarioContext) {" +
                 "\n\tctx.Step(`" + generatedStep.regex + "`, " + generatedStep.methodName + ")" +
                 "\n}";
+    }
+
+    private static String registrationText(String contextVariable, GeneratedStep generatedStep, String callable) {
+        return "\n\t" + contextVariable + ".Step(`" + generatedStep.regex + "`, " + callable + ")";
     }
 
     private static String methodText(GeneratedStep generatedStep, Receiver receiver) {
@@ -240,7 +256,7 @@ final class GodogStepDefinitionGenerator {
     private record Argument(String name, String type) {
     }
 
-    private record ScenarioInitializer(int bodyStart, int bodyEnd) {
+    private record ScenarioInitializer(String contextVariableName, int bodyStart, int bodyEnd) {
     }
 
     private record Receiver(String variableName, String typeName) {
