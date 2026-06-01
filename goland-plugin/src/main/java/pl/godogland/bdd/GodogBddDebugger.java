@@ -41,6 +41,13 @@ final class GodogBddDebugger {
     }
 
     static void debug(Project project, PsiFile file, GodogBddRunTarget target) {
+        debug(project, file, target, new GodogBddEnvironmentPreset(
+                GodogBddEnvironmentPreset.DEFAULT_NAME,
+                GodogBddEnvironment.userEnvironment(project)
+        ));
+    }
+
+    static void debug(Project project, PsiFile file, GodogBddRunTarget target, GodogBddEnvironmentPreset preset) {
         try {
             String basePath = project.getBasePath();
             if (basePath == null || file.getVirtualFile() == null) {
@@ -54,26 +61,28 @@ final class GodogBddDebugger {
             String executionRoot = GodogTestPackageResolver.executionRootDirectory(basePath, featurePath);
             String testDirectory = GodogTestPackageResolver.testDirectoryPath(basePath, featurePath);
             String packagePath = GodogTestPackageResolver.packagePath(basePath, featurePath);
+            String importPath = GodogTestPackageResolver.importPath(basePath, featurePath);
             Module module = ModuleUtilCore.findModuleForFile(file.getVirtualFile(), project);
 
             GoTestRunConfigurationType type = GoTestRunConfigurationType.getInstance();
             ConfigurationFactory factory = type.getFactory();
             RunManager runManager = RunManager.getInstance(project);
-            RunnerAndConfigurationSettings settings = runManager.createConfiguration(target.debugTitle(), factory);
+            RunnerAndConfigurationSettings settings = runManager.createConfiguration(preset.debugTitle(target.debugTitle()), factory);
             GoTestRunConfiguration configuration = (GoTestRunConfiguration) settings.getConfiguration();
             if (module != null) {
                 configuration.getConfigurationModule().setModule(module);
             }
 
-            configuration.setKind(GoBuildingRunConfiguration.Kind.DIRECTORY);
+            configuration.setKind(GoBuildingRunConfiguration.Kind.PACKAGE);
             configuration.setRootDirectory(executionRoot);
-            configuration.setDirectoryPath(testDirectory);
+            configuration.setPackage(importPath);
             configuration.setWorkingDirectory(executionRoot);
             configuration.setTestFramework(GoTestFramework.fromName("gotest"));
             configuration.setPassParentEnvironment(true);
 
-            Map<String, String> env = new HashMap<>(GodogBddEnvironment.userEnvironment(project));
+            Map<String, String> env = new HashMap<>(preset.environment());
             env.put("GODOGLAND_BDD_FEATURE", featurePath);
+            env.put("GODOGLAND_BDD_ENV_PRESET", preset.name());
             String pattern = GodogBddTestPattern.featurePattern(project);
             if (target.type() == GodogBddRunTarget.Type.SCENARIO) {
                 pattern = GodogBddTestPattern.scenarioPattern(project, target.testName());
@@ -82,12 +91,14 @@ final class GodogBddDebugger {
             configuration.setPattern(pattern);
             configuration.setCustomEnvironment(env);
 
-            LOG.info("GoDogLand debug config: name=" + target.debugTitle()
+            LOG.info("GoDogLand debug config: name=" + preset.debugTitle(target.debugTitle())
+                    + ", preset=" + preset.name()
                     + ", feature=" + featurePath
-                    + ", kind=DIRECTORY"
+                    + ", kind=PACKAGE"
                     + ", executionRoot=" + executionRoot
                     + ", testDirectory=" + testDirectory
                     + ", package=" + packagePath
+                    + ", importPath=" + importPath
                     + ", workingDirectory=" + executionRoot
                     + ", pattern=" + pattern
                     + ", module=" + (module == null ? "<none>" : module.getName()));

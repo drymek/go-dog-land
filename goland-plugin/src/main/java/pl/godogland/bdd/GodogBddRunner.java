@@ -40,6 +40,13 @@ final class GodogBddRunner {
     }
 
     static void run(Project project, PsiFile file, GodogBddRunTarget target) {
+        run(project, file, target, new GodogBddEnvironmentPreset(
+                GodogBddEnvironmentPreset.DEFAULT_NAME,
+                GodogBddEnvironment.userEnvironment(project)
+        ));
+    }
+
+    static void run(Project project, PsiFile file, GodogBddRunTarget target, GodogBddEnvironmentPreset preset) {
         try {
             String basePath = project.getBasePath();
             if (basePath == null || file.getVirtualFile() == null) {
@@ -57,7 +64,7 @@ final class GodogBddRunner {
             GoTestRunConfigurationType type = GoTestRunConfigurationType.getInstance();
             ConfigurationFactory factory = type.getFactory();
             RunManager runManager = RunManager.getInstance(project);
-            RunnerAndConfigurationSettings settings = runManager.createConfiguration(target.title(), factory);
+            RunnerAndConfigurationSettings settings = runManager.createConfiguration(preset.runTitle(target.title()), factory);
             GoTestRunConfiguration configuration = (GoTestRunConfiguration) settings.getConfiguration();
             if (module != null) {
                 configuration.getConfigurationModule().setModule(module);
@@ -70,8 +77,9 @@ final class GodogBddRunner {
             configuration.setTestFramework(GoTestFramework.fromName("gotest"));
             configuration.setPassParentEnvironment(true);
 
-            Map<String, String> env = new HashMap<>(GodogBddEnvironment.userEnvironment(project));
+            Map<String, String> env = new HashMap<>(preset.environment());
             env.put("GODOGLAND_BDD_FEATURE", featurePath);
+            env.put("GODOGLAND_BDD_ENV_PRESET", preset.name());
             String pattern = GodogBddTestPattern.featurePattern(project);
             if (target.type() == GodogBddRunTarget.Type.SCENARIO) {
                 pattern = GodogBddTestPattern.scenarioPattern(project, target.testName());
@@ -80,7 +88,8 @@ final class GodogBddRunner {
             configuration.setPattern(pattern);
             configuration.setCustomEnvironment(env);
 
-            LOG.info("GoDogLand run config: name=" + target.title()
+            LOG.info("GoDogLand run config: name=" + preset.runTitle(target.title())
+                    + ", preset=" + preset.name()
                     + ", feature=" + featurePath
                     + ", kind=DIRECTORY"
                     + ", executionRoot=" + executionRoot

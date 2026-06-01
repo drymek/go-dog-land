@@ -3,6 +3,7 @@ package pl.godogland.bdd;
 import com.intellij.execution.lineMarker.RunLineMarkerContributor;
 import com.intellij.icons.AllIcons;
 import com.intellij.openapi.actionSystem.AnAction;
+import com.intellij.openapi.actionSystem.DefaultActionGroup;
 import com.intellij.openapi.editor.Document;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.TextRange;
@@ -13,6 +14,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import javax.swing.Icon;
+import java.util.ArrayList;
+import java.util.List;
 
 public class GodogBddRunLineMarkerContributor extends RunLineMarkerContributor {
     @Override
@@ -45,12 +48,31 @@ public class GodogBddRunLineMarkerContributor extends RunLineMarkerContributor {
 
         return new Info(
                 iconFor(file, target),
-                new AnAction[] {
-                        new GodogBddRunAction(project, file, target),
-                        new GodogBddDebugAction(project, file, target)
-                },
+                actions(project, file, target),
                 ignored -> target.tooltip()
         );
+    }
+
+    private static AnAction[] actions(Project project, PsiFile file, GodogBddRunTarget target) {
+        List<GodogBddEnvironmentPreset> presets = GodogBddEnvironment.presets(project);
+        if (presets.size() <= 1) {
+            GodogBddEnvironmentPreset preset = presets.get(0);
+            return new AnAction[] {
+                    new GodogBddRunAction(project, file, target, preset),
+                    new GodogBddDebugAction(project, file, target, preset)
+            };
+        }
+
+        List<AnAction> actions = new ArrayList<>();
+        DefaultActionGroup runGroup = new DefaultActionGroup("Run with Environment", true);
+        DefaultActionGroup debugGroup = new DefaultActionGroup("Debug with Environment", true);
+        for (GodogBddEnvironmentPreset preset : presets) {
+            runGroup.add(new GodogBddRunAction(project, file, target, preset));
+            debugGroup.add(new GodogBddDebugAction(project, file, target, preset));
+        }
+        actions.add(runGroup);
+        actions.add(debugGroup);
+        return actions.toArray(AnAction.EMPTY_ARRAY);
     }
 
     private static Icon iconFor(PsiFile file, GodogBddRunTarget target) {

@@ -17,18 +17,24 @@ final class GodogFeatureSteps {
     }
 
     static String stepText(String line) {
+        int start = stepTextStartOffset(line);
+        return start < 0 ? null : line.substring(start).trim();
+    }
+
+    static int stepTextStartOffset(String line) {
         String trimmed = line.trim();
+        int indentation = line.indexOf(trimmed);
         for (String keyword : STEP_KEYWORDS) {
             if (trimmed.equals(keyword)) {
-                return "";
+                return indentation + keyword.length();
             }
 
             String prefix = keyword + " ";
             if (trimmed.startsWith(prefix)) {
-                return trimmed.substring(prefix.length()).trim();
+                return indentation + prefix.length();
             }
         }
 
-        return null;
+        return -1;
     }
 }

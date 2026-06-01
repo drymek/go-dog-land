@@ -1,7 +1,7 @@
 <idea-plugin>
   <id>pl.godogland.bdd.runner</id>
   <name>GoDogLand BDD Runner</name>
-  <version>0.1.3</version>
+  <version>0.2.0</version>
   <vendor url="https://github.com/drymek/go-dog-land" email="marcin@dryka.pl">GoDogLand</vendor>
   <idea-version since-build="261"/>
 
@@ -13,8 +13,9 @@
     </p>
     <p>
       The plugin adds gutter actions for running and debugging whole features or individual
-      scenarios, saves edited files before execution, supports custom environment variables,
-      and maps Go test results back to the matching Gherkin scenarios.
+      scenarios, saves edited files before execution, supports custom environment variables
+      and named environment presets, and maps Go test results back to the matching
+      Gherkin scenarios.
     </p>
     <p>
       Compatible with GoLand 2026.1+ / build 261+.
@@ -29,17 +30,22 @@
       <li>Run or debug <code>Feature</code> and <code>Scenario</code> lines from the gutter.</li>
       <li>See pass/fail status icons beside recently executed BDD scenarios.</li>
       <li>Navigate from <code>.feature</code> steps to Go step definitions and back.</li>
+      <li>Rename Godog steps from either Gherkin feature files or Go <code>ScenarioContext.Step(...)</code> registrations.</li>
       <li>Generate missing Go step definitions from undefined Gherkin steps.</li>
       <li>Use GoLand's test tool window with links back to the related feature lines.</li>
-      <li>Configure environment variables and the Go test function pattern used by Godog test runs.</li>
+      <li>Configure default environment variables, named environment presets, and the Go test function pattern used by Godog test runs.</li>
     </ul>
   ]]></description>
 
   <change-notes><![CDATA[
     <p>
-      Compatibility update for GoLand 2026.1 and 2026.2: fixed the Cucumber API integration,
-      fixed step navigation for non-<code>ctx</code> Godog ScenarioContext variables, and limited
-      Run/Debug actions to configurable Godog test function patterns by default.
+      Version 0.2.0 adds named environment presets for running or debugging the same
+      Godog feature or scenario with different environment variables.
+    </p>
+    <p>
+      It also adds Godog step rename support across Gherkin feature files and Go
+      <code>ScenarioContext.Step(...)</code> registrations, so renaming from either side keeps
+      feature text and Go step regexes in sync.
     </p>
   ]]></change-notes>
 
@@ -57,6 +63,8 @@
     <testStatusListener implementation="pl.godogland.bdd.GodogTestTreeLocationListener"/>
     <findUsagesHandlerFactory implementation="pl.godogland.bdd.GodogFindUsagesHandlerFactory" order="first"/>
     <gotoDeclarationHandler implementation="pl.godogland.bdd.GodogGotoDeclarationHandler" order="first"/>
+    <renamePsiElementProcessor implementation="pl.godogland.bdd.GodogStepRenameProcessor" order="first"/>
+    <renameHandler implementation="pl.godogland.bdd.GodogStepRenameHandler" order="first"/>
     <targetElementEvaluator language="go" implementationClass="pl.godogland.bdd.GodogTargetElementEvaluator"/>
     <localInspection language="go"
                      shortName="GodogUnusedStepDefinition"

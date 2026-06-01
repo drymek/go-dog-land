@@ -15,6 +15,7 @@ public final class GodogPluginUnitTests {
 
     public static void main(String[] args) throws Exception {
         run("environment parsing", GodogPluginUnitTests::environmentParsing);
+        run("environment preset parsing", GodogPluginUnitTests::environmentPresetParsing);
         run("feature step parsing", GodogPluginUnitTests::featureStepParsing);
         run("run target names", GodogPluginUnitTests::runTargetNames);
         run("run result recording", GodogPluginUnitTests::runResultRecording);
@@ -47,6 +48,28 @@ public final class GodogPluginUnitTests {
         assertEquals("spaced value", environment.get("SPACED"));
         assertTrue(GodogBddEnvironment.parse(null).isEmpty(), "null environment should be empty");
         assertTrue(GodogBddEnvironment.parse("   \n\t").isEmpty(), "blank environment should be empty");
+    }
+
+    private static void environmentPresetParsing() {
+        List<GodogBddEnvironmentPreset> presets = GodogBddEnvironment.parsePresets("""
+                [Local]
+                API_URL=http://127.0.0.1:5001
+                PAYMENT_PROVIDER=fake
+
+                [CI smoke]
+                export API_URL="https://ci.example.test"
+                TOKEN='secret'
+                """);
+
+        assertEquals(2, presets.size());
+        assertEquals("Local", presets.get(0).name());
+        assertEquals("http://127.0.0.1:5001", presets.get(0).environment().get("API_URL"));
+        assertEquals("fake", presets.get(0).environment().get("PAYMENT_PROVIDER"));
+        assertEquals("CI smoke", presets.get(1).name());
+        assertEquals("https://ci.example.test", presets.get(1).environment().get("API_URL"));
+        assertEquals("secret", presets.get(1).environment().get("TOKEN"));
+        assertTrue(GodogBddEnvironment.parsePresets("API_URL=ignored").isEmpty(),
+                "preset parser should ignore lines before a preset header");
     }
 
     private static void featureStepParsing() {
@@ -102,6 +125,8 @@ public final class GodogPluginUnitTests {
     private static void stepDefinitionGeneration() throws Exception {
         Object generated = generateStep("a dog named \"Figa\" has 3 training points", "");
         assertEquals("^a dog named \"([^\"]*)\" has (\\d+) training points$", call(generated, "regex"));
+        assertEquals("^a dog named \"([^\"]*)\" has (\\d+) training points$",
+                GodogStepDefinitionGenerator.regexForStepText("a dog named \"Figa\" has 3 training points"));
         assertEquals("aDogNamedValueHasNumberTrainingPoints", call(generated, "methodName"));
 
         List<?> arguments = (List<?>) call(generated, "arguments");
@@ -180,17 +205,18 @@ public final class GodogPluginUnitTests {
     private static void testPackageResolution() throws Exception {
         Path project = Files.createTempDirectory("godogland-package-resolution");
         try {
-            Files.writeString(project.resolve("go.mod"), "module ledgercalc\n");
+            Files.writeString(project.resolve("go.mod"), "module exampleproj1\n");
             Path features = Files.createDirectories(project.resolve("features"));
             Path feature = features.resolve("regular_prime.feature");
             Files.writeString(feature, "Feature: Regular prime\n");
             Files.writeString(project.resolve("feature_test.go"), """
-                    package ledgercalc
+                    package exampleproj1
 
                     func InitializeScenario(ctx *godog.ScenarioContext) {}
                     """);
 
             assertEquals(".", GodogTestPackageResolver.packagePath(project.toString(), feature.toString()));
+            assertEquals("exampleproj1", GodogTestPackageResolver.importPath(project.toString(), feature.toString()));
             assertEquals(project.toString(), GodogTestPackageResolver.testDirectoryPath(project.toString(), feature.toString()));
             assertEquals(project.toString(), GodogTestPackageResolver.executionRootDirectory(project.toString(), feature.toString()));
             assertEquals("features/regular_prime.feature",
@@ -209,6 +235,8 @@ public final class GodogPluginUnitTests {
                         """);
 
                 assertEquals("./features", GodogTestPackageResolver.packagePath(nestedProject.toString(), nestedFeature.toString()));
+                assertEquals("github.com/example/project/features",
+                        GodogTestPackageResolver.importPath(nestedProject.toString(), nestedFeature.toString()));
                 assertEquals(nestedFeatures.toString(),
                         GodogTestPackageResolver.testDirectoryPath(nestedProject.toString(), nestedFeature.toString()));
                 assertEquals(nestedProject.toString(),
@@ -219,18 +247,19 @@ public final class GodogPluginUnitTests {
 
             Path workspace = Files.createTempDirectory("godogland-workspace-package-resolution");
             try {
-                Path module = Files.createDirectories(workspace.resolve("ledgercalc"));
-                Files.writeString(module.resolve("go.mod"), "module ledgercalc\n");
+                Path module = Files.createDirectories(workspace.resolve("exampleproj1"));
+                Files.writeString(module.resolve("go.mod"), "module exampleproj1\n");
                 Path moduleFeatures = Files.createDirectories(module.resolve("features"));
                 Path moduleFeature = moduleFeatures.resolve("offer_header.feature");
                 Files.writeString(moduleFeature, "Feature: Offer header\n");
                 Files.writeString(module.resolve("feature_test.go"), """
-                        package ledgercalc
+                        package exampleproj1
 
                         func InitializeScenario(ctx *godog.ScenarioContext) {}
                         """);
 
                 assertEquals(".", GodogTestPackageResolver.packagePath(workspace.toString(), moduleFeature.toString()));
+                assertEquals("exampleproj1", GodogTestPackageResolver.importPath(workspace.toString(), moduleFeature.toString()));
                 assertEquals(module.toString(),
                         GodogTestPackageResolver.testDirectoryPath(workspace.toString(), moduleFeature.toString()));
                 assertEquals(module.toString(),

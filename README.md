@@ -60,7 +60,8 @@ it, jump to Go code, see the latest status, and keep moving.
   register it in a file that already owns a `godog.ScenarioContext`.
 
 - **Environment variables for test runs**  
-  Configure run-time environment variables once and reuse them from gutter runs.
+  Configure default run-time environment variables or named presets and reuse
+  them from gutter runs.
 
 - **GoLand test tool window integration**  
   Run output is shown in the IDE test runner, with scenario results mapped back
@@ -102,6 +103,57 @@ Settings | Plugins | Install Plugin from Disk...
 
 Then open `features/training_points.feature` and use the gutter icons beside
 `Feature` and `Scenario`.
+
+## Environment Presets
+
+Use environment presets when you want to run the same feature or scenario with
+different run-time variables, for example against local services, a staging API,
+or a fake payment provider.
+
+Open:
+
+```text
+Settings | Tools | GoDogLand BDD Runner
+```
+
+The **Default environment variables** field keeps the old single-environment
+workflow. Add one variable per line:
+
+```text
+API_URL=http://127.0.0.1
+DOG_NAME=fake
+```
+
+The **Named environment presets** field lets you define multiple named
+environments in an INI-style format:
+
+```text
+[Local]
+API_URL=http://127.0.0.1
+DOG_NAME=Frela
+
+[Beta]
+API_URL=https://api.example.com
+DOG_NAME=Kefir
+```
+
+After saving the settings, open a `.feature` file and click the gutter icon next
+to a `Feature` or `Scenario`. If more than one preset is configured, GoDogLand
+shows preset-aware actions:
+
+```text
+Run with Environment
+  Local
+  Beta
+
+Debug with Environment
+  Local
+  Beta
+```
+
+Choosing a preset runs or debugs the same Godog target with that preset's
+environment variables. GoDogLand also adds `GODOGLAND_BDD_ENV_PRESET` to the
+test process, so test code can tell which preset was selected.
 
 Verify Marketplace compatibility with JetBrains Plugin Verifier:
 
