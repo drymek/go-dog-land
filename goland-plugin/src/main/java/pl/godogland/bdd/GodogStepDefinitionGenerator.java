@@ -113,6 +113,10 @@ final class GodogStepDefinitionGenerator {
         return registrationText(contextVariable, generatedStep, callable);
     }
 
+    static String regexForStepText(String stepName) {
+        return generate(stepName, "").regex();
+    }
+
     private static ScenarioInitializer findScenarioInitializer(String text) {
         Matcher matcher = SCENARIO_INITIALIZER.matcher(text);
         if (!matcher.find()) {

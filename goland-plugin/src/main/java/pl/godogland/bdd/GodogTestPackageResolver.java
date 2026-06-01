@@ -17,6 +17,27 @@ final class GodogTestPackageResolver {
         return packagePath(root, testDirectory);
     }
 
+    static @NotNull String importPath(@NotNull String basePath, @NotNull String featurePath) {
+        Path root = executionRoot(basePath, featurePath);
+        Path testDirectory = testDirectory(basePath, featurePath);
+        String modulePath = modulePath(root);
+        if (modulePath.isBlank()) {
+            return packagePath(root, testDirectory);
+        }
+
+        try {
+            Path relative = root.relativize(testDirectory).normalize();
+            String relativePath = relative.toString().replace('\\', '/');
+            if (relativePath.isEmpty() || ".".equals(relativePath)) {
+                return modulePath;
+            }
+
+            return modulePath + "/" + relativePath;
+        } catch (IllegalArgumentException ignored) {
+            return modulePath;
+        }
+    }
+
     static @NotNull String testDirectoryPath(@NotNull String basePath, @NotNull String featurePath) {
         return testDirectory(basePath, featurePath).toString();
     }
@@ -126,5 +147,24 @@ final class GodogTestPackageResolver {
         } catch (IOException ignored) {
             return false;
         }
+    }
+
+    private static @NotNull String modulePath(Path root) {
+        Path goMod = root.resolve("go.mod");
+        if (!Files.isRegularFile(goMod)) {
+            return "";
+        }
+
+        try {
+            for (String line : Files.readAllLines(goMod)) {
+                String trimmed = line.trim();
+                if (trimmed.startsWith("module ")) {
+                    return trimmed.substring("module ".length()).trim();
+                }
+            }
+        } catch (IOException ignored) {
+        }
+
+        return "";
     }
 }

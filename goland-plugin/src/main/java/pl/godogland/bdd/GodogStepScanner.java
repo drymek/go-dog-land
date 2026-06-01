@@ -41,7 +41,9 @@ final class GodogStepScanner {
                         element,
                         match.regex(),
                         match.regexStartOffset(),
-                        match.regexEndOffset()
+                        match.regexEndOffset(),
+                        match.callStartOffset(),
+                        match.callEndOffset()
                 ));
             }
         }
@@ -67,6 +69,22 @@ final class GodogStepScanner {
         int endOffset = element.getTextRange().getEndOffset();
         for (GodogStepRegistration registration : registrations(element.getContainingFile())) {
             if (registration.intersectsOffsetRange(startOffset, endOffset)) {
+                return registration;
+            }
+        }
+
+        return null;
+    }
+
+    static GodogStepRegistration registrationCallAt(PsiElement element) {
+        if (element == null || element.getContainingFile() == null || element.getTextRange().isEmpty()) {
+            return null;
+        }
+
+        int startOffset = element.getTextRange().getStartOffset();
+        int endOffset = element.getTextRange().getEndOffset();
+        for (GodogStepRegistration registration : registrations(element.getContainingFile())) {
+            if (registration.intersectsStepCallRange(startOffset, endOffset)) {
                 return registration;
             }
         }
@@ -100,6 +118,7 @@ final class GodogStepScanner {
             if (isScenarioContextVariable(matcher.group(1), contextVariables)) {
                 matches.add(new StepMatch(
                         matcher.start(),
+                        lineEndOffset(text, matcher.end()),
                         unescape(matcher.group(2)),
                         matcher.start(2),
                         matcher.end(2)
@@ -118,6 +137,17 @@ final class GodogStepScanner {
                 .replace("\\\"", "\"");
     }
 
-    private record StepMatch(int callStartOffset, String regex, int regexStartOffset, int regexEndOffset) {
+    private static int lineEndOffset(String text, int offset) {
+        int lineEnd = text.indexOf('\n', offset);
+        return lineEnd < 0 ? text.length() : lineEnd;
+    }
+
+    private record StepMatch(
+            int callStartOffset,
+            int callEndOffset,
+            String regex,
+            int regexStartOffset,
+            int regexEndOffset
+    ) {
     }
 }

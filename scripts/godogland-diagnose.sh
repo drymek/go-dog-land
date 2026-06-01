@@ -80,7 +80,7 @@ if [ -d "${PROJECT_DIR}/.idea/runConfigurations" ]; then
   done
 fi
 
-append_file_matches "goland options recent projects" "${GOLAND_CONFIG_DIR}/options/recentProjects.xml" "${PROJECT_DIR}|ledgercalc"
+append_file_matches "goland options recent projects" "${GOLAND_CONFIG_DIR}/options/recentProjects.xml" "${PROJECT_DIR}|exampleproj1"
 append_file_matches "goland idea log godog/go test" "${GOLAND_LOG_DIR}/idea.log" "Godog|GoDogLand|go test -c|GOROOT=|GOPATH=|no Go files|unknown flag -l"
 
 section "done"
