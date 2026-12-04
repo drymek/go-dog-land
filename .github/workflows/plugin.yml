@@ -11,17 +11,33 @@ name: Plugin
 permissions:
   contents: read
 
+# Oldest supported GoLand (since-build in plugin.xml); release ZIP is compiled against it.
 env:
   GOLAND_BUILD: 261.22158.291
   GOLAND_VERSION: 2026.1
   GOLAND_HOME: .task/ides/GoLand-2026.1
   GHERKIN_PLUGIN_JAR: .task/plugins/gherkin-261.22158.291/gherkin/lib/gherkin.jar
+  LATEST_GOLAND_BUILD: 263.7307.211
+  LATEST_GOLAND_VERSION: 2026.3
 
 jobs:
   plugin-tests:
-    name: Plugin Java tests
+    name: Plugin Java tests (GoLand ${{ matrix.goland-version }})
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - goland-version: '2026.1'
+            goland-build: 261.22158.291
+          - goland-version: '2026.3'
+            goland-build: 263.7307.211
+    env:
+      GOLAND_BUILD: ${{ matrix.goland-build }}
+      GOLAND_VERSION: ${{ matrix.goland-version }}
+      GOLAND_HOME: .task/ides/GoLand-${{ matrix.goland-version }}
+      GHERKIN_PLUGIN_JAR: .task/plugins/gherkin-${{ matrix.goland-build }}/gherkin/lib/gherkin.jar
 
     steps:
       - name: Checkout
@@ -84,15 +100,20 @@ jobs:
             .task/plugin-signer
             .task/plugin-verifier
             .task/plugin-verifier-home
-          key: ${{ runner.os }}-jetbrains-release-${{ env.GOLAND_BUILD }}
+          key: ${{ runner.os }}-jetbrains-release-${{ env.GOLAND_BUILD }}-${{ env.LATEST_GOLAND_BUILD }}
 
       - name: Download GoLand and Gherkin plugin
         run: task download-ci-goland download-ci-gherkin
+
+      - name: Download latest GoLand for verification
+        run: GOLAND_VERSION="$LATEST_GOLAND_VERSION" task download-ci-goland
 
       - name: Run plugin Java tests
         run: task test-plugin-java
 
       - name: Verify plugin compatibility
+        env:
+          PLUGIN_VERIFIER_IDES: ${{ env.GOLAND_HOME }} .task/ides/GoLand-${{ env.LATEST_GOLAND_VERSION }}
         run: task verify-plugin
 
       - name: Read plugin version

@@ -91,7 +91,7 @@ tasks:
     cmds:
       - rm -rf build/{{.PLUGIN_ID}}.zip {{.PLUGIN_BUILD_DIR}} {{.CLASSES_DIR}} {{.JAR_ROOT_DIR}}
       - mkdir -p {{.CLASSES_DIR}} {{.PLUGIN_BUILD_DIR}}/lib {{.JAR_ROOT_DIR}}
-      - "{{.JBR_HOME}}/bin/javac -cp '{{.GOLAND_HOME}}/lib/*:{{.GOLAND_HOME}}/plugins/go-plugin/lib/*:{{.GHERKIN_PLUGIN_JAR}}' -d {{.CLASSES_DIR}} $(find goland-plugin/src/main/java -name '*.java')"
+      - "{{.JBR_HOME}}/bin/javac -cp '{{.GOLAND_HOME}}/lib/*:{{.GOLAND_HOME}}/lib/modules/*:{{.GOLAND_HOME}}/plugins/go-plugin/lib/*:{{.GOLAND_HOME}}/plugins/go-plugin/lib/modules/*:{{.GOLAND_HOME}}/plugins/platform-testRunner-plugin/lib/*:{{.GOLAND_HOME}}/plugins/platform-testRunner-plugin/lib/modules/*:{{.GHERKIN_PLUGIN_JAR}}' -d {{.CLASSES_DIR}} $(find goland-plugin/src/main/java -name '*.java')"
       - cp -R {{.CLASSES_DIR}}/. {{.JAR_ROOT_DIR}}/
       - cp -R goland-plugin/src/main/resources/. {{.JAR_ROOT_DIR}}/
       - find {{.JAR_ROOT_DIR}} -name .DS_Store -delete
@@ -194,7 +194,7 @@ tasks:
             | head -n 1
       PLUGIN_TEST_MAIN_CLASSES_DIR: build/plugin-test-main-classes
       PLUGIN_TEST_CLASSES_DIR: build/plugin-test-classes
-      PLUGIN_TEST_CLASSPATH: "{{.GOLAND_HOME}}/lib/*:{{.GOLAND_HOME}}/plugins/go-plugin/lib/*:{{.GHERKIN_PLUGIN_JAR}}"
+      PLUGIN_TEST_CLASSPATH: "{{.GOLAND_HOME}}/lib/*:{{.GOLAND_HOME}}/lib/modules/*:{{.GOLAND_HOME}}/plugins/go-plugin/lib/*:{{.GOLAND_HOME}}/plugins/go-plugin/lib/modules/*:{{.GOLAND_HOME}}/plugins/platform-testRunner-plugin/lib/*:{{.GOLAND_HOME}}/plugins/platform-testRunner-plugin/lib/modules/*:{{.GHERKIN_PLUGIN_JAR}}"
     preconditions:
       - sh: test -n "{{.GHERKIN_PLUGIN_JAR}}"
         msg: Could not find gherkin.jar under $HOME/Library/Application Support/JetBrains/GoLand*/plugins/gherkin/lib.
@@ -260,9 +260,13 @@ tasks:
       PLUGIN_VERIFIER_HOME: ".task/plugin-verifier-home"
       PLUGIN_VERIFIER_REPORTS: build/plugin-verifier-reports
       PLUGIN_ZIP: build/godogland-bdd-runner.zip
+      PLUGIN_VERIFIER_IDES:
+        sh: printf '%s\n' "${PLUGIN_VERIFIER_IDES:-{{.GOLAND_HOME}}}"
     preconditions:
       - sh: test -f {{.PLUGIN_ZIP}}
         msg: Plugin ZIP not found. Run `task build-plugin` first.
+      - sh: for ide in {{.PLUGIN_VERIFIER_IDES}}; do test -d "$ide" || exit 1; done
+        msg: "Could not find every IDE listed in PLUGIN_VERIFIER_IDES: {{.PLUGIN_VERIFIER_IDES}}"
       - sh: test -d "{{.GOLAND_HOME}}"
         msg: Could not find GoLand home at {{.GOLAND_HOME}}. Set GOLAND_HOME=/path/to/GoLand/Contents or run `task download-ci-goland`.
       - sh: test -x "{{.JBR_HOME}}/bin/java"
@@ -271,7 +275,7 @@ tasks:
         msg: Plugin Verifier JAR not found. Run `task download-plugin-verifier` first.
     cmds:
       - mkdir -p {{.PLUGIN_VERIFIER_REPORTS}}
-      - "{{.JBR_HOME}}/bin/java -Dplugin.verifier.home.dir={{.PLUGIN_VERIFIER_HOME}} -jar {{.PLUGIN_VERIFIER_JAR}} -verification-reports-dir {{.PLUGIN_VERIFIER_REPORTS}} -verification-reports-formats plain,html -missing-layout-classpath-file skip-silently check-plugin {{.PLUGIN_ZIP}} {{.GOLAND_HOME}}"
+      - "{{.JBR_HOME}}/bin/java -Dplugin.verifier.home.dir={{.PLUGIN_VERIFIER_HOME}} -jar {{.PLUGIN_VERIFIER_JAR}} -verification-reports-dir {{.PLUGIN_VERIFIER_REPORTS}} -verification-reports-formats plain,html -missing-layout-classpath-file skip-silently check-plugin {{.PLUGIN_ZIP}} {{.PLUGIN_VERIFIER_IDES}}"
 
   download-plugin-signer:
     desc: Download the JetBrains Marketplace ZIP Signer CLI.
