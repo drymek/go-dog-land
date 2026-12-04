@@ -161,8 +161,7 @@ final class GodogBddDebugger {
                         goBreakpointType,
                         goFile.getUrl(),
                         line,
-                        goBreakpointType.createBreakpointProperties(goFile, line),
-                        true
+                        goBreakpointType.createBreakpointProperties(goFile, line)
                 );
                 goBreakpoint.setTemporary(true);
             }

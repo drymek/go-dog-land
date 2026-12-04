@@ -57,7 +57,7 @@ public class GodogCucumberExtension implements CucumberJvmExtensionPoint {
         return loadSteps(project);
     }
 
-    @Override
+    // Abstract in build 261, deprecated in 263; no @Override so it still compiles once removed.
     public @NotNull List<AbstractStepDefinition> loadStepsFor(@Nullable PsiFile featureFile, @Nullable Module module) {
         Project project = featureFile == null
                 ? (module == null ? null : module.getProject())
