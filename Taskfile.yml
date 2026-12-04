@@ -91,7 +91,7 @@ tasks:
     cmds:
       - rm -rf build/{{.PLUGIN_ID}}.zip {{.PLUGIN_BUILD_DIR}} {{.CLASSES_DIR}} {{.JAR_ROOT_DIR}}
       - mkdir -p {{.CLASSES_DIR}} {{.PLUGIN_BUILD_DIR}}/lib {{.JAR_ROOT_DIR}}
-      - "{{.JBR_HOME}}/bin/javac -cp '{{.GOLAND_HOME}}/lib/*:{{.GOLAND_HOME}}/plugins/go-plugin/lib/*:{{.GHERKIN_PLUGIN_JAR}}' -d {{.CLASSES_DIR}} $(find goland-plugin/src/main/java -name '*.java')"
+      - "{{.JBR_HOME}}/bin/javac -cp '{{.GOLAND_HOME}}/lib/*:{{.GOLAND_HOME}}/lib/modules/*:{{.GOLAND_HOME}}/plugins/go-plugin/lib/*:{{.GOLAND_HOME}}/plugins/go-plugin/lib/modules/*:{{.GOLAND_HOME}}/plugins/platform-testRunner-plugin/lib/*:{{.GOLAND_HOME}}/plugins/platform-testRunner-plugin/lib/modules/*:{{.GHERKIN_PLUGIN_JAR}}' -d {{.CLASSES_DIR}} $(find goland-plugin/src/main/java -name '*.java')"
       - cp -R {{.CLASSES_DIR}}/. {{.JAR_ROOT_DIR}}/
       - cp -R goland-plugin/src/main/resources/. {{.JAR_ROOT_DIR}}/
       - find {{.JAR_ROOT_DIR}} -name .DS_Store -delete
@@ -194,7 +194,7 @@ tasks:
             | head -n 1
       PLUGIN_TEST_MAIN_CLASSES_DIR: build/plugin-test-main-classes
       PLUGIN_TEST_CLASSES_DIR: build/plugin-test-classes
-      PLUGIN_TEST_CLASSPATH: "{{.GOLAND_HOME}}/lib/*:{{.GOLAND_HOME}}/plugins/go-plugin/lib/*:{{.GHERKIN_PLUGIN_JAR}}"
+      PLUGIN_TEST_CLASSPATH: "{{.GOLAND_HOME}}/lib/*:{{.GOLAND_HOME}}/lib/modules/*:{{.GOLAND_HOME}}/plugins/go-plugin/lib/*:{{.GOLAND_HOME}}/plugins/go-plugin/lib/modules/*:{{.GOLAND_HOME}}/plugins/platform-testRunner-plugin/lib/*:{{.GOLAND_HOME}}/plugins/platform-testRunner-plugin/lib/modules/*:{{.GHERKIN_PLUGIN_JAR}}"
     preconditions:
       - sh: test -n "{{.GHERKIN_PLUGIN_JAR}}"
         msg: Could not find gherkin.jar under $HOME/Library/Application Support/JetBrains/GoLand*/plugins/gherkin/lib.
