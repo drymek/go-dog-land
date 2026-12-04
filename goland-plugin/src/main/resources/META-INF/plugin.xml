@@ -1,7 +1,7 @@
 <idea-plugin>
   <id>pl.godogland.bdd.runner</id>
   <name>GoDogLand BDD Runner</name>
-  <version>0.2.0</version>
+  <version>0.2.1</version>
   <vendor url="https://github.com/drymek/go-dog-land" email="marcin@dryka.pl">GoDogLand</vendor>
   <idea-version since-build="261"/>
 
@@ -38,6 +38,10 @@
   ]]></description>
 
   <change-notes><![CDATA[
+    <p>
+      Version 0.2.1 builds and is verified against GoLand 2026.3 (build 263) and drops a
+      deprecated debugger breakpoint API. No user-facing behavior changes.
+    </p>
     <p>
       Version 0.2.0 adds named environment presets for running or debugging the same
       Godog feature or scenario with different environment variables.
