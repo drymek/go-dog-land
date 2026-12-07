@@ -168,14 +168,23 @@ jobs:
         run: |
           git fetch --tags
           if git rev-parse "$TAG" >/dev/null 2>&1; then
-            echo "::error::Tag $TAG already exists. Bump <version> in plugin.xml before merging another release."
-            exit 1
+            # A rerun of this commit's release (e.g. after a failed Marketplace upload) reuses its tag.
+            if [ "$(git rev-list -n 1 "$TAG")" != "$GITHUB_SHA" ]; then
+              echo "::error::Tag $TAG already exists. Bump <version> in plugin.xml before merging another release."
+              exit 1
+            fi
+            echo "Tag $TAG already points at $GITHUB_SHA; reusing it."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "$TAG" -m "$PR_TITLE"
+            git push origin "$TAG"
           fi
 
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -a "$TAG" -m "$PR_TITLE"
-          git push origin "$TAG"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "GitHub release $TAG already exists; skipping."
+            exit 0
+          fi
 
           {
             printf '%s\n\n' "$PR_TITLE"
@@ -189,3 +198,8 @@ jobs:
             build/godogland-bdd-runner-signed.zip \
             --title "$TAG - $PR_TITLE" \
             --notes-file release-notes.md
+
+      - name: Publish to JetBrains Marketplace
+        env:
+          JETBRAINS_MARKETPLACE_TOKEN: ${{ secrets.JETBRAINS_MARKETPLACE_TOKEN }}
+        run: task publish-plugin
