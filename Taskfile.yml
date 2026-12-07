@@ -395,3 +395,29 @@ tasks:
         msg: Certificate chain not found. Set PLUGIN_SIGN_CERT_FILE or create .secrets/plugin-signing/chain.crt.
     cmds:
       - "{{.JBR_HOME}}/bin/java -jar {{.PLUGIN_SIGNER_JAR}} verify -in \"{{.SIGNED_PLUGIN_ZIP}}\" -cert \"{{.PLUGIN_SIGN_CERT_FILE}}\""
+
+  publish-plugin:
+    desc: Upload the signed plugin ZIP to JetBrains Marketplace.
+    silent: true
+    vars:
+      SIGNED_PLUGIN_ZIP:
+        sh: printf '%s\n' "${SIGNED_PLUGIN_ZIP:-build/godogland-bdd-runner-signed.zip}"
+      MARKETPLACE_CHANNEL:
+        sh: printf '%s\n' "${MARKETPLACE_CHANNEL:-}"
+      PLUGIN_XML_ID:
+        sh: python3 -c "import xml.etree.ElementTree as ET; print(ET.parse('goland-plugin/src/main/resources/META-INF/plugin.xml').findtext('id'))"
+    preconditions:
+      - sh: test -f "{{.SIGNED_PLUGIN_ZIP}}"
+        msg: Signed plugin ZIP not found. Run `task sign-plugin` first or set SIGNED_PLUGIN_ZIP.
+      - sh: test -n "${JETBRAINS_MARKETPLACE_TOKEN:-}"
+        msg: JETBRAINS_MARKETPLACE_TOKEN is required. Create a permanent token at https://plugins.jetbrains.com/author/me/tokens.
+    cmds:
+      - |
+        curl --silent --show-error --fail-with-body \
+          --header "Authorization: Bearer $JETBRAINS_MARKETPLACE_TOKEN" \
+          -F xmlId="{{.PLUGIN_XML_ID}}" \
+          -F file=@"{{.SIGNED_PLUGIN_ZIP}}" \
+          -F channel="{{.MARKETPLACE_CHANNEL}}" \
+          https://plugins.jetbrains.com/api/updates/upload
+        echo
+        echo "Uploaded {{.SIGNED_PLUGIN_ZIP}} ({{.PLUGIN_XML_ID}}) to JetBrains Marketplace."
