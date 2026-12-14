@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoDogLand BDD Runner — Godog in GoLand</title>
+  <meta name="description" content="A GoLand plugin for Godog and Cucumber: run, debug, inspect, generate and navigate BDD scenarios straight from .feature files.">
+  <link rel="canonical" href="https://godogland.dryka.pl/">
+  <meta property="og:title" content="GoDogLand BDD Runner">
+  <meta property="og:description" content="Godog and Cucumber workflows that feel native inside GoLand.">
+  <meta property="og:url" content="https://godogland.dryka.pl/">
+  <meta property="og:image" content="https://godogland.dryka.pl/img/shot-1.jpg">
+  <link rel="icon" href="img/favicon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <img class="logo" src="img/logo.png" alt="GoDogLand logo" width="160" height="160">
+    <h1>GoDogLand BDD Runner</h1>
+    <p class="tagline">Godog and Cucumber workflows that feel native inside GoLand.</p>
+    <p class="sub">Run, debug, inspect, generate and navigate BDD scenarios without bouncing between your terminal, feature files and Go step definitions.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://plugins.jetbrains.com/plugin/31672-godogland-bdd-runner">Install from JetBrains Marketplace</a>
+      <a class="btn" href="https://github.com/drymek/go-dog-land">Source on GitHub</a>
+    </div>
+    <figure class="demo">
+      <img src="img/workflow.gif" alt="Running, debugging and navigating Godog scenarios in GoLand" width="1200" height="750">
+    </figure>
+  </header>
+
+  <main>
+    <section class="why">
+      <h2>Why</h2>
+      <p>BDD in Go is great once it is running. The rough part is everything around it: finding the right step definition, running one scenario, debugging a failing example, checking whether a step is still used, and wiring environment variables for the test command.</p>
+      <p>GoDogLand turns your <code>.feature</code> file into a real control surface: click a scenario, run it, debug it, jump to Go code, see the latest status, and keep moving.</p>
+    </section>
+
+    <section class="feature">
+      <div class="text">
+        <h3>Run and debug from the gutter</h3>
+        <p>Click beside a <code>Feature</code> or <code>Scenario</code> and run exactly what you are looking at — or start it in GoLand's debugger with breakpoints in your step definitions.</p>
+      </div>
+      <img src="img/shot-1.jpg" alt="Run and Debug Godog scenario menu in the gutter of a feature file" loading="lazy">
+    </section>
+
+    <section class="feature">
+      <div class="text">
+        <h3>Results where you read the scenario</h3>
+        <p>Output lands in the IDE test runner, mapped back to feature lines, and recently executed features and scenarios get native pass/fail icons.</p>
+      </div>
+      <img src="img/shot-3.jpg" alt="Passing scenario with test results in the GoLand Run tool window" loading="lazy">
+    </section>
+
+    <section class="feature">
+      <div class="text">
+        <h3>A real debugger session</h3>
+        <p>Stop inside <code>ctx.Step(...)</code> handlers, inspect the scenario context and step through Godog like any other Go test.</p>
+      </div>
+      <img src="img/shot-4.jpg" alt="Debugger stopped in a Godog step definition" loading="lazy">
+    </section>
+
+    <section class="feature">
+      <div class="text">
+        <h3>Generate missing steps</h3>
+        <p>An undefined Gherkin step gets a quick fix that creates the Go method and registers it in the file that already owns a <code>godog.ScenarioContext</code>.</p>
+      </div>
+      <img src="img/shot-5.jpg" alt="Create step definition quick fix on an undefined step" loading="lazy">
+    </section>
+
+    <section class="feature">
+      <div class="text">
+        <h3>Inspections that catch drift</h3>
+        <p>Spot undefined steps, unused step definitions, invalid regexes and ambiguous matches before they waste a test run.</p>
+      </div>
+      <img src="img/shot-6.jpg" alt="Warning that a Godog step definition is not used by any feature step" loading="lazy">
+    </section>
+
+    <section class="feature">
+      <div class="text">
+        <h3>Navigation both ways</h3>
+        <p>Jump from a Gherkin step to its <code>ctx.Step(...)</code>, and use Find Usages on a step definition to list every matching <code>.feature</code> line.</p>
+      </div>
+      <img src="img/shot-9.jpg" alt="Choose Declaration popup listing feature steps that use a step definition" loading="lazy">
+    </section>
+
+    <section class="more">
+      <h2>Also in the box</h2>
+      <ul>
+        <li><strong>Environment presets</strong> — default run-time variables or named presets (local, staging, fake providers) reused from gutter runs.</li>
+        <li><strong>Test tool window integration</strong> — scenario results in GoLand's standard runner, with clickable steps.</li>
+      </ul>
+    </section>
+
+    <section class="install">
+      <h2>Install</h2>
+      <ol>
+        <li>In GoLand open <em>Settings → Plugins → Marketplace</em>.</li>
+        <li>Search for <strong>GoDogLand BDD Runner</strong> and click <em>Install</em>.</li>
+        <li>Open any <code>.feature</code> file and use the gutter icons beside <code>Feature</code> and <code>Scenario</code>.</li>
+      </ol>
+      <a class="btn primary" href="https://plugins.jetbrains.com/plugin/31672-godogland-bdd-runner">Get it on JetBrains Marketplace</a>
+    </section>
+  </main>
+
+  <footer>
+    <p>Made by <a href="https://marcin.dryka.pl/">Marcin Dryka</a> · <a href="https://github.com/drymek/go-dog-land">GitHub</a> · <a href="https://github.com/drymek/go-dog-land/issues">Report an issue</a></p>
+  </footer>
+</body>
+</html>

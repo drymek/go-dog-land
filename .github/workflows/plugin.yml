@@ -4,9 +4,15 @@ name: Plugin
   pull_request:
     branches:
       - main
+    paths-ignore:
+      - site/**
+      - .github/workflows/pages.yml
   push:
     branches:
       - main
+    paths-ignore:
+      - site/**
+      - .github/workflows/pages.yml
 
 permissions:
   contents: read
